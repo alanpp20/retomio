@@ -10,6 +10,35 @@
 
 SaaS multiempresa para recuperar propostas comerciais e renovar contratos, criado como atualização do projeto anterior, mantendo Next.js App Router, TypeScript, Tailwind, PostgreSQL, Prisma e Netlify. Dados reais pertencem à empresa autenticada. A demonstração é claramente identificada e cria uma empresa temporária isolada.
 
+## Visão geral visual
+
+O Retomio é um CRM SaaS multiempresa para organizar oportunidades comerciais, acompanhar negociações e contratos e priorizar retomadas. As imagens abaixo são **capturas do projeto armazenadas neste repositório**; não representam necessariamente o estado atual da implantação pública.
+
+![Prévia da página inicial do Retomio](docs/screenshots/landing-desktop.png)
+
+### Telas da aplicação
+
+| Painel no desktop | Painel em tema escuro |
+|---|---|
+| ![Painel do CRM em desktop](docs/screenshots/dashboard-desktop.png) | ![Painel do CRM em tema escuro](docs/screenshots/dashboard-dark.png) |
+
+**Experiência mobile**
+
+<img src="docs/screenshots/dashboard-mobile.png" alt="Painel Retomio em dispositivo móvel" width="340" />
+
+### Principais recursos
+
+- **Clientes e contatos:** histórico, etiquetas, consentimentos e importação CSV/XLSX.
+- **Negociações:** funil Kanban, versões de propostas, modelos reutilizáveis e exportação em PDF.
+- **Contratos e renovações:** acompanhamento de prazos e registro do histórico.
+- **Intelligence:** priorização explicável, inatividade e rascunhos assistidos, com integração externa de IA opcional.
+- **Automações supervisionadas:** regras para criar e acompanhar tarefas; sem disparo automático de mensagens.
+- **Multiempresa e segurança:** isolamento de dados por organização, autenticação e controles de acesso.
+
+> As capturas são ilustrativas. As integrações de cobrança e comunicação dependem de configuração e homologação; veja as limitações e instruções abaixo.
+
+---
+
 ## 1. Executar no Windows
 
 Pré-requisitos: Windows 10/11, Node.js 24 LTS, npm, Docker Desktop com WSL2 e PowerShell. Extraia este ZIP em uma pasta normal. Abra o PowerShell nessa pasta.
