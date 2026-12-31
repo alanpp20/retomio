@@ -1,0 +1,151 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> retomio@2.0.0 db:test
+> node --import tsx scripts/test-db.ts --http --e2e
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+Prisma schema loaded from ../../../../tmp/cz-pg-BnHDQM/legacy-schema/schema.prisma
+Datasource "db": PostgreSQL database "cztest", schema "public" at "127.0.0.1:55433"
+
+2 migrations found in prisma/migrations
+
+Applying migration `20261229140000_init`
+Applying migration `20261229143000_checkout_guard`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261229140000_init/
+    └─ migration.sql
+  └─ 20261229143000_checkout_guard/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> retomio@2.0.0 db:test:legacy
+> node --import tsx scripts/legacy-migration-check.ts --before
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> retomio@2.0.0 db:migrate
+> prisma migrate deploy
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "cztest", schema "public" at "127.0.0.1:55433"
+
+7 migrations found in prisma/migrations
+
+Applying migration `20261229181500_retomio_upgrade`
+Applying migration `20261229193000_account_security`
+Applying migration `20261229194500_annual_billing`
+Applying migration `20261229195000_automation_cursor`
+Applying migration `20261229195500_proposal_models`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261229181500_retomio_upgrade/
+    └─ migration.sql
+  └─ 20261229193000_account_security/
+    └─ migration.sql
+  └─ 20261229194500_annual_billing/
+    └─ migration.sql
+  └─ 20261229195000_automation_cursor/
+    └─ migration.sql
+  └─ 20261229195500_proposal_models/
+    └─ migration.sql
+
+All migrations have been successfully applied.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> retomio@2.0.0 db:test:legacy
+> node --import tsx scripts/legacy-migration-check.ts
+
+PASSOU: migração de base legada preservou usuário, hash, sessão, cliente, proposta, contrato, plano e referências Stripe.
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> retomio@2.0.0 db:seed:test
+> node --import tsx prisma/seed.ts
+
+Plano inicial e administrador configurados (quando informado).
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> retomio@2.0.0 test
+> node --import tsx --test tests/domain.test.ts tests/integration.test.ts
+
+✔ limite de sete dias para propostas enviadas e datas de follow-up (29.168728ms)
+✔ renovações incluem vencidos e 30 dias; excluem histórico (1.259725ms)
+✔ mensagem interpolada e telefone brasileiro normalizado (0.670253ms)
+✔ valores negativos e datas inválidas são rejeitados (11.54382ms)
+✔ mapeia estado de assinatura Stripe sem tratar pendente como pago (432.371879ms)
+✔ receita real, recuperação, taxa de conversão e recorrência sem inferências (18.96159ms)
+✔ planos novos restringem automação sem remover acesso dos planos legados (0.365753ms)
+✔ plano premium escolhido não equivale a pagamento confirmado (0.163587ms)
+✔ senha e sessão: hash, validação, revogação e empresa inativa (485.863584ms)
+✔ CRM e isolamento BOLA nas leituras e mutações (460.77725ms)
+✔ movimentação de etapa e contato persistem; staff não acessa administração (309.9249ms)
+✔ renovação mantém histórico e nega cruzamento (53.253226ms)
+✔ importação CSV é transacional e isolada (114.619333ms)
+✔ sessão de demonstração nasce isolada e com dados fictícios (231.461919ms)
+✔ bootstrap administrativo exige hash válido e é único (411.371759ms)
+✔ Retomio: responsáveis, recuperação rastreável, anexos e fila idempotente (228.48089ms)
+✔ segurança: links de uso único, senha redefinida, sessões revogadas e TOTP antirreplay (345.918371ms)
+✔ adaptador Resend usa configuração explícita e não envia mensagens reais no teste (26.588611ms)
+✔ selecionar plano sem pagamento não desbloqueia automações após a avaliação (34.729814ms)
+✔ APIs opcionais: validação e requisições oficiais via transporte de teste (13.816707ms)
+✔ modelos de proposta são reutilizáveis e isolados (92.476162ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4356.264849
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> retomio@2.0.0 test:http
+> node --import tsx scripts/test-http.ts
+
+▲ Next.js 16.5.3
+- Local:         http://127.0.0.1:3000
+- Network:       http://127.0.0.1:3000
+✓ Ready in 307ms
+✓ Running next.config.ts took 219ms
+✔ API real: cadastro, sessão HttpOnly, isolamento, CRM, exportação, exclusão e admin (2172.580612ms)
+✔ demo isolada e rota renderizada via Next de produção (1032.060736ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3612.407596
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> retomio@2.0.0 test:e2e
+> playwright test
+
+[WebServer] (node:702) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:715) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 1 worker
+
+(node:736) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Landing navigation timing {
+  domContentLoadedMs: 545,
+  loadMs: 545.0999999999767,
+  transferBytes: 254723
+}
+  ✓  1 [chromium] › tests/e2e/flows.spec.ts:35:1 › landing → demonstração → Kanban → responsividade (18.2s)
+  ✓  2 [chromium] › tests/e2e/flows.spec.ts:123:1 › cadastro, criação CRM, persistência, autenticação e logout (4.3s)
+  ✓  3 [chromium] › tests/e2e/flows.spec.ts:170:1 › CSRF e sessão ausente bloqueiam API; solicitação de demonstração aparece no admin (3.4s)
+  ✓  4 [chromium] › tests/e2e/flows.spec.ts:207:1 › Retomio: calculadora, tema escuro, busca, automação e PDF (16.1s)
+
+  4 passed (46.0s)

@@ -1,0 +1,357 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  OWNER
+  STAFF
+}
+
+enum Stage {
+  NEW
+  SENT
+  NEGOTIATION
+  WON
+  LOST
+}
+
+enum Billing {
+  TRIAL
+  PENDING
+  ACTIVE
+  OVERDUE
+  CANCELLED
+}
+
+enum ContractStatus {
+  ACTIVE
+  RENEWED
+  CANCELLED
+}
+
+model Plan {
+  id                  String   @id @default(cuid())
+  name                String   @unique
+  code                String?  @unique
+  annualCents         Int?
+  setupCents          Int
+  monthlyCents        Int
+  stripePriceId       String?
+  stripeAnnualPriceId String?
+  stripeSetupId       String?
+  active              Boolean  @default(true)
+  tenants             Tenant[]
+  createdAt           DateTime @default(now())
+}
+
+model Tenant {
+  id                    String             @id @default(cuid())
+  name                  String
+  sector                String
+  active                Boolean            @default(true)
+  demo                  Boolean            @default(false)
+  planId                String?
+  plan                  Plan?              @relation(fields: [planId], references: [id], onDelete: SetNull)
+  billing               Billing            @default(TRIAL)
+  stripeCustomer        String?
+  stripeSubscription    String?            @unique
+  stripeCheckoutSession String?
+  trialEndsAt           DateTime?
+  automationSweepAt     DateTime?
+  automationRules       AutomationRule[]
+  automationRuns        AutomationRun[]
+  appointments          Appointment[]
+  revisions             ProposalRevision[]
+  attachments           Attachment[]
+  createdAt             DateTime           @default(now())
+  users                 User[]
+  clients               Client[]
+  contacts              Contact[]
+  proposals             Proposal[]
+  contracts             Contract[]
+  templates             Template[]
+  proposalModels        ProposalModel[]
+  audit                 Audit[]
+
+  @@index([demo, createdAt])
+}
+
+model User {
+  id                String      @id @default(cuid())
+  tenantId          String?
+  tenant            Tenant?     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  email             String      @unique
+  name              String
+  passwordHash      String
+  role              Role
+  active            Boolean     @default(true)
+  sessions          Session[]
+  emailVerifiedAt   DateTime?
+  twoFactorSecret   String?
+  twoFactorPending  String?
+  twoFactorLastStep Int?
+  recoveryHashes    String[]    @default([])
+  authTokens        AuthToken[]
+  createdAt         DateTime    @default(now())
+
+  @@index([tenantId])
+}
+
+model Session {
+  id        String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+model Client {
+  id           String        @id @default(cuid())
+  tenantId     String
+  tenant       Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name         String
+  district     String        @default("")
+  segment      String        @default("")
+  notes        String        @default("")
+  tags         String        @default("")
+  customData   String        @default("")
+  appointments Appointment[]
+  attachments  Attachment[]
+  contacts     Contact[]
+  proposals    Proposal[]
+  contracts    Contract[]
+  createdAt    DateTime      @default(now())
+
+  @@unique([tenantId, id])
+  @@index([tenantId, name])
+}
+
+model Contact {
+  id        String    @id @default(cuid())
+  tenantId  String
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  clientId  String
+  client    Client    @relation(fields: [tenantId, clientId], references: [tenantId, id], onDelete: Cascade)
+  name      String
+  email     String    @default("")
+  phone     String    @default("")
+  job       String    @default("")
+  consentAt DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([tenantId, id])
+  @@index([tenantId, clientId])
+}
+
+model Proposal {
+  id                String             @id @default(cuid())
+  tenantId          String
+  tenant            Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  clientId          String
+  client            Client             @relation(fields: [tenantId, clientId], references: [tenantId, id], onDelete: Cascade)
+  title             String
+  valueCents        Int
+  stage             Stage              @default(NEW)
+  lastContactAt     DateTime           @default(now())
+  nextContactAt     DateTime?
+  closedAt          DateTime?
+  assignedToId      String?
+  recoveryStartedAt DateTime?
+  recoveredAt       DateTime?
+  revisions         ProposalRevision[]
+  notes             String             @default("")
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  @@unique([tenantId, id])
+  @@index([tenantId, stage])
+  @@index([tenantId, lastContactAt])
+}
+
+model Contract {
+  id           String         @id @default(cuid())
+  tenantId     String
+  tenant       Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  clientId     String
+  client       Client         @relation(fields: [tenantId, clientId], references: [tenantId, id], onDelete: Cascade)
+  title        String
+  valueCents   Int
+  monthlyCents Int?
+  assignedToId String?
+  reminderDays Int            @default(30)
+  startAt      DateTime
+  endAt        DateTime
+  status       ContractStatus @default(ACTIVE)
+  notes        String         @default("")
+  createdAt    DateTime       @default(now())
+
+  @@unique([tenantId, id])
+  @@index([tenantId, endAt])
+}
+
+model Template {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+
+  @@unique([tenantId, id])
+}
+
+model Audit {
+  id        String   @id @default(cuid())
+  tenantId  String?
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  actorId   String
+  action    String
+  target    String
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
+}
+
+model DemoRequest {
+  id        String   @id @default(cuid())
+  name      String
+  company   String
+  email     String
+  phone     String
+  sector    String
+  status    String   @default("NOVO")
+  createdAt DateTime @default(now())
+}
+
+model RateLimit {
+  key       String   @id
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model StripeEvent {
+  id        String   @id
+  createdAt DateTime @default(now())
+}
+
+model AutomationRule {
+  id              String          @id @default(cuid())
+  tenantId        String
+  tenant          Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name            String
+  trigger         String
+  days            Int
+  enabled         Boolean         @default(true)
+  minValueCents   Int             @default(0)
+  businessHours   Boolean         @default(true)
+  action          String          @default("REVIEW")
+  requiresConsent Boolean         @default(false)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  runs            AutomationRun[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, enabled])
+}
+
+model AutomationRun {
+  id          String         @id @default(cuid())
+  tenantId    String
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ruleId      String
+  rule        AutomationRule @relation(fields: [tenantId, ruleId], references: [tenantId, id], onDelete: Cascade)
+  dedupKey    String
+  targetId    String
+  targetType  String
+  title       String
+  status      String         @default("PENDING")
+  detail      String
+  createdAt   DateTime       @default(now())
+  completedAt DateTime?
+
+  @@unique([tenantId, dedupKey])
+  @@index([tenantId, status, createdAt])
+}
+
+model Appointment {
+  id          String    @id @default(cuid())
+  tenantId    String
+  tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  clientId    String
+  client      Client    @relation(fields: [tenantId, clientId], references: [tenantId, id], onDelete: Cascade)
+  title       String
+  dueAt       DateTime
+  notes       String    @default("")
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@unique([tenantId, id])
+  @@index([tenantId, dueAt])
+}
+
+model ProposalRevision {
+  id         String   @id @default(cuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  proposalId String
+  proposal   Proposal @relation(fields: [tenantId, proposalId], references: [tenantId, id], onDelete: Cascade)
+  actorId    String
+  snapshot   Json
+  createdAt  DateTime @default(now())
+
+  @@index([tenantId, proposalId, createdAt])
+}
+
+model Attachment {
+  id        String   @id @default(cuid())
+  tenantId  String
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  clientId  String
+  client    Client   @relation(fields: [tenantId, clientId], references: [tenantId, id], onDelete: Cascade)
+  name      String
+  mimeType  String
+  bytes     Bytes
+  size      Int
+  createdAt DateTime @default(now())
+
+  @@unique([tenantId, id])
+  @@index([tenantId, clientId])
+}
+
+model AuthToken {
+  hash      String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  kind      String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId, kind])
+  @@index([expiresAt])
+}
+
+model ProposalModel {
+  id         String   @id @default(cuid())
+  tenantId   String
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  name       String
+  title      String
+  valueCents Int
+  notes      String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@unique([tenantId, id])
+  @@unique([tenantId, name])
+}

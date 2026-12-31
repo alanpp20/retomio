@@ -1,0 +1,66 @@
+{
+  "name": "retomio",
+  "version": "2.0.0",
+  "description": "CRM comercial multiempresa para manutenção e facilities",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/domain.test.ts tests/integration.test.ts",
+    "test:e2e": "playwright test",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate deploy",
+    "db:seed": "node --env-file-if-exists=.env --import tsx prisma/seed.ts",
+    "db:cleanup": "node --env-file-if-exists=.env --import tsx scripts/cleanup.ts",
+    "db:test": "node --import tsx scripts/test-db.ts",
+    "db:seed:test": "node --import tsx prisma/seed.ts",
+    "test:http": "node --import tsx scripts/test-http.ts",
+    "format": "prettier --write src prisma/seed.ts scripts tests *.ts *.mjs *.json",
+    "db:test:legacy": "node --import tsx scripts/legacy-migration-check.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@netlify/database": "2.0.6",
+    "@prisma/client": "6.19.3",
+    "geist": "1.10.0",
+    "lucide-react": "1.96.0",
+    "next": "16.5.3",
+    "otpauth": "9.6.0",
+    "papaparse": "5.7.2",
+    "pdf-lib": "1.17.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "read-excel-file": "9.3.33",
+    "stripe": "23.4.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.19.5",
+    "@types/papaparse": "5.5.3",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "embedded-postgres": "19.0.0-beta.20",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.5.3",
+    "lighthouse": "13.9.1",
+    "prettier": "3.10.3",
+    "prisma": "6.19.3",
+    "tailwindcss": "4.3.5",
+    "tsx": "4.23.18",
+    "typescript": "5.9.3"
+  },
+  "private": true,
+  "overrides": {
+    "@prisma/config": {
+      "deepmerge-ts": "8.0.3",
+      "effect": "3.22.6"
+    }
+  }
+}

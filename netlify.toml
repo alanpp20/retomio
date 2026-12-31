@@ -1,0 +1,18 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "npm run db:generate && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "24"
+
+# Source-upload deployments require the runtime to be selected explicitly.
+# Resolve the compatible managed adapter from Netlify's plugin registry.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+[functions.retomio-automation]
+  node_bundler = "esbuild"
+  external_node_modules = ["@prisma/client"]
+  included_files = ["node_modules/.prisma/client/**"]
